@@ -13,6 +13,7 @@ import { formatTime } from '../utils/emotionUtils'
 import {
   drawDemoSourceCanvas,
   drawFaceReticle,
+  drawSubtleFaceBracket,
   drawZoomedFacecamPanel,
 } from '../utils/reticleDraw'
 import type { EmotionFrame, EmotionSpec, ResolvedLayoutMode, TranscriptSegment } from '../types'
@@ -172,10 +173,14 @@ export const VideoStage: React.FC<VideoStageProps> = ({
 
           const cxPx = offX + frame.face.cx * drawW
           const cyPx = offY + frame.face.cy * drawH
-          const rPx = frame.face.radius * Math.min(drawW, drawH) * 1.15
-          drawFaceReticle(ctx, targetW, targetH, cxPx, cyPx, rPx, domEmo, domScore, emoColor, {
-            badgeScale: 0.92,
-          })
+          const rPx = frame.face.radius * Math.min(drawW, drawH) * 0.96
+          if (resolvedLayout === 'portrait_bottom') {
+            drawFaceReticle(ctx, targetW, targetH, cxPx, cyPx, rPx, domEmo, domScore, emoColor, {
+              badgeScale: 0.92,
+            })
+          } else {
+            drawSubtleFaceBracket(ctx, cxPx, cyPx, rPx)
+          }
         }
       }
     }
@@ -305,11 +310,11 @@ export const VideoStage: React.FC<VideoStageProps> = ({
           ? 520
           : isPortraitBottom
           ? 470
-          : 360,
-        background: '#090b0f',
-        borderRadius: isVertical3Panel ? 0 : 12,
+          : 340,
+        background: '#06070A',
+        borderRadius: isVertical3Panel ? 0 : 10,
         overflow: 'hidden',
-        border: isVertical3Panel ? 'none' : '1px solid rgba(255,255,255,0.08)',
+        border: isVertical3Panel ? 'none' : '1px solid var(--border-hairline)',
       }}
     >
       {videoUrl && !isDemoMode && (
@@ -389,11 +394,11 @@ export const VideoStage: React.FC<VideoStageProps> = ({
       style={{
         position: 'relative',
         width: '100%',
-        height: isVertical3Panel ? 215 : isPortraitSide ? 235 : 360,
-        background: '#11141a',
-        borderRadius: isVertical3Panel ? 0 : 12,
+        height: isVertical3Panel ? 215 : isPortraitSide ? 235 : 340,
+        background: '#0B0D12',
+        borderRadius: isVertical3Panel ? 0 : 10,
         overflow: 'hidden',
-        border: isVertical3Panel ? 'none' : '1px solid rgba(232,197,90,0.28)',
+        border: isVertical3Panel ? 'none' : '1px solid var(--border-hairline)',
       }}
     >
       <canvas
@@ -420,45 +425,71 @@ export const VideoStage: React.FC<VideoStageProps> = ({
     </div>
   ) : null
 
+  const progressPct = duration > 0 ? Math.max(0, Math.min(100, (currentTime / duration) * 100)) : 0
+
   const transportBar = (
     <div
       className="card-surface"
       style={{
-        padding: '9px 14px',
+        padding: '7px 12px',
         display: 'flex',
         alignItems: 'center',
-        gap: 12,
-        flexWrap: 'wrap',
+        gap: 10,
+        flexWrap: 'nowrap',
       }}
     >
       <button
         type="button"
-        className="btn btn-gold"
-        style={{ padding: '7px 12px', minWidth: 82 }}
+        className="btn"
+        style={{
+          width: 32,
+          height: 32,
+          padding: 0,
+          borderRadius: 999,
+          background: isPlaying ? 'rgba(229,193,88,0.14)' : '#1B1F2A',
+          borderColor: isPlaying ? 'rgba(229,193,88,0.45)' : 'var(--border-strong)',
+          color: '#E5C158',
+          flexShrink: 0,
+        }}
         onClick={() => onPlayStateChange(!isPlaying)}
+        title={isPlaying ? '暂停' : '播放'}
+        aria-label={isPlaying ? '暂停' : '播放'}
       >
-        {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-        <span>{isPlaying ? '暂停' : '播放'}</span>
+        {isPlaying ? <Pause size={14} /> : <Play size={14} style={{ marginLeft: 1 }} />}
       </button>
 
       <button
         type="button"
-        className="btn"
-        style={{ padding: '7px 9px' }}
+        className="btn btn-subtle"
+        style={{ width: 28, height: 28, padding: 0, flexShrink: 0 }}
         onClick={() => onSeek(0)}
         title="回到开头"
+        aria-label="回到开头"
       >
-        <RotateCcw size={14} />
+        <RotateCcw size={13} />
       </button>
 
-      <span className="tabular-nums" style={{ fontSize: 12.5, color: '#E8C55A', fontWeight: 600 }}>
+      <span
+        className="tabular-nums"
+        style={{
+          fontSize: 12,
+          fontFamily: 'var(--font-mono)',
+          color: '#E5C158',
+          fontWeight: 600,
+          whiteSpace: 'nowrap',
+        }}
+      >
         {formatTime(currentTime, true)}
       </span>
 
       <input
         type="range"
         className="studio-range"
-        style={{ flex: 1, minWidth: 140 }}
+        style={{
+          flex: 1,
+          minWidth: 120,
+          background: `linear-gradient(90deg, rgba(229,193,88,0.85) ${progressPct}%, rgba(255,255,255,0.12) ${progressPct}%)`,
+        }}
         min={0}
         max={Math.max(0.1, duration)}
         step={0.05}
@@ -467,14 +498,22 @@ export const VideoStage: React.FC<VideoStageProps> = ({
         aria-label="播放进度条"
       />
 
-      <span className="tabular-nums" style={{ fontSize: 12.5, color: '#9aa3b2' }}>
+      <span
+        className="tabular-nums"
+        style={{
+          fontSize: 12,
+          fontFamily: 'var(--font-mono)',
+          color: '#8F98A8',
+          whiteSpace: 'nowrap',
+        }}
+      >
         {formatTime(duration, true)}
       </span>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
         <select
           className="select-field"
-          style={{ width: 68, padding: '5px 8px', fontSize: 12 }}
+          style={{ width: 62, padding: '4px 6px', fontSize: 11.5, fontFamily: 'var(--font-mono)' }}
           value={playbackRate}
           onChange={(e) => onPlaybackRateChange(Number(e.target.value))}
           aria-label="播放倍速"
@@ -488,10 +527,11 @@ export const VideoStage: React.FC<VideoStageProps> = ({
         {!isDemoMode && (
           <button
             type="button"
-            className="btn"
-            style={{ padding: '6px 9px' }}
+            className="btn btn-subtle"
+            style={{ width: 28, height: 28, padding: 0 }}
             onClick={() => onMutedChange(!isMuted)}
             title={isMuted ? '取消静音' : '静音'}
+            aria-label={isMuted ? '取消静音' : '静音'}
           >
             {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
@@ -499,14 +539,15 @@ export const VideoStage: React.FC<VideoStageProps> = ({
 
         <button
           type="button"
-          className="btn"
-          style={{ padding: '6px 9px' }}
+          className="btn btn-subtle"
+          style={{ width: 28, height: 28, padding: 0 }}
           onClick={() => {
             if (stageBoxRef.current?.requestFullscreen) {
               stageBoxRef.current.requestFullscreen().catch(() => undefined)
             }
           }}
           title="全屏查看"
+          aria-label="全屏查看"
         >
           <Maximize2 size={14} />
         </button>
@@ -557,11 +598,11 @@ export const VideoStage: React.FC<VideoStageProps> = ({
               alignItems: 'stretch',
             }}
           >
-            <div className="card-surface" style={{ padding: 8, display: 'flex', alignItems: 'center' }}>
+            <div className="card-surface" style={{ padding: 0, overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
               {sourceVideoPanel}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-              <div className="card-surface" style={{ padding: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <div className="card-surface" style={{ padding: 0, overflow: 'hidden' }}>
                 {zoomedFacecamPanel}
               </div>
               {timelineElement}
@@ -592,15 +633,11 @@ export const VideoStage: React.FC<VideoStageProps> = ({
             style={{
               display: 'grid',
               gridTemplateColumns: 'minmax(0, 2.05fr) minmax(240px, 1fr)',
-              gap: 12,
+              gap: 10,
             }}
           >
-            <div className="card-surface" style={{ padding: 8 }}>
-              {sourceVideoPanel}
-            </div>
-            <div className="card-surface" style={{ padding: 8 }}>
-              {zoomedFacecamPanel}
-            </div>
+            {sourceVideoPanel}
+            {zoomedFacecamPanel}
           </div>
           {transportBar}
           {timelineElement}

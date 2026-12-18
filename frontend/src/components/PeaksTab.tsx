@@ -174,20 +174,20 @@ export const PeaksTab: React.FC<PeaksTabProps> = ({
                 textAlign: 'left',
                 padding: 8,
                 borderRadius: 11,
-                border: '1px solid rgba(255,255,255,0.08)',
-                background: '#101217',
-                color: '#F1F3F5',
+                border: '1px solid var(--border-hairline)',
+                background: 'var(--bg-surface)',
+                color: '#EEF0F4',
                 cursor: 'pointer',
                 fontFamily: 'inherit',
                 transition: 'border-color 0.15s ease, background 0.15s ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(232,197,90,0.45)'
-                e.currentTarget.style.background = '#181b22'
+                e.currentTarget.style.borderColor = 'rgba(229,193,88,0.4)'
+                e.currentTarget.style.background = '#1B1F2A'
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'
-                e.currentTarget.style.background = '#101217'
+                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.065)'
+                e.currentTarget.style.background = '#14171F'
               }}
             >
               {/* Thumbnail */}

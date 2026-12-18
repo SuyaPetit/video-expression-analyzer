@@ -114,10 +114,10 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
     const chart = chartInstanceRef.current
     if (!chart) return
 
-    // Downsample slightly only if huge (> 450 points) so 60fps playhead remains silky
+    // Downsample to ~300 points for a clean, smooth strata look and silky playhead
     let plotFrames = visibleFrames
-    if (visibleFrames.length > 420) {
-      const step = Math.ceil(visibleFrames.length / 420)
+    if (visibleFrames.length > 300) {
+      const step = Math.ceil(visibleFrames.length / 300)
       plotFrames = visibleFrames.filter((_, idx) => idx % step === 0 || idx === visibleFrames.length - 1)
     }
 
@@ -125,32 +125,49 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
       ? visibleFrames[visibleFrames.length - 1]?.time_sec ?? currentTime
       : Math.max(0, Math.min(maxTimeAxis, currentTime))
 
+    // Manually compute cumulative 100% strata (ECharts native stacking on a value x-axis
+    // fills every band down to 0, letting the top band cover everything).
+    const cumulative: number[][] = plotFrames.map((f) => {
+      const vals = palette.map((emo) => Math.max(0, f.emotions?.[emo.name] ?? 0))
+      const total = vals.reduce((a, b) => a + b, 0) || 1
+      let acc = 0
+      return vals.map((v) => {
+        acc += (v / total) * 100
+        return acc
+      })
+    })
+
     const series: echarts.SeriesOption[] = palette.map((emo, idx) => {
-      const dataPoints = plotFrames.map((f) => {
+      const dataPoints = plotFrames.map((f, fi) => {
         const raw = f.emotions?.[emo.name] ?? 0
-        return [Number(f.time_sec.toFixed(2)), Number(raw.toFixed(2))]
+        return [
+          Number(f.time_sec.toFixed(2)),
+          Number(Math.min(100, cumulative[fi][idx]).toFixed(2)),
+          Number(raw.toFixed(2)),
+        ]
       })
 
       const baseSeries: echarts.SeriesOption = {
         name: emo.name,
         type: 'line',
-        stack: 'emotions',
-        smooth: 0.35,
+        smooth: 0.3,
         showSymbol: false,
         symbol: 'none',
+        z: 2 + (palette.length - idx),
+        encode: { x: 0, y: 1 },
         lineStyle: {
-          width: 0.7,
-          color: 'rgba(15, 17, 21, 0.25)',
+          width: 0,
         },
         areaStyle: {
           color: emo.color,
-          opacity: 0.94,
+          opacity: 1,
+          origin: 'start',
         },
         itemStyle: {
           color: emo.color,
         },
         emphasis: {
-          focus: 'none',
+          disabled: true,
         },
         data: dataPoints,
       }
@@ -164,8 +181,10 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
           animation: false,
           lineStyle: {
             color: '#FFFFFF',
-            width: 2,
+            width: 1.8,
             type: 'solid',
+            shadowBlur: 6,
+            shadowColor: 'rgba(255, 255, 255, 0.5)',
           },
           label: { show: false },
           data: [{ xAxis: Number(playheadX.toFixed(2)) }],
@@ -235,7 +254,7 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
             .map((it) => ({
               name: String(it.seriesName),
               color: String(it.color),
-              val: Array.isArray(it.value) ? Number(it.value[1]) : 0,
+              val: Array.isArray(it.value) ? Number(it.value[2] ?? it.value[1]) : 0,
             }))
             .sort((a, b) => b.val - a.val)
             .slice(0, 6)
@@ -303,11 +322,11 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
     <div
       className="card-surface"
       style={{
-        padding: compact ? '10px 12px 8px' : '12px 16px 10px',
+        padding: compact ? '10px 12px 8px' : '12px 14px 10px',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
-        backgroundColor: '#16171C',
+        backgroundColor: '#0E1015',
       }}
     >
       {/* Top-4 Live Ticker Row */}
@@ -320,31 +339,27 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
-              padding: '3px 9px',
-              borderRadius: 8,
-              background: 'rgba(232, 197, 90, 0.12)',
-              border: '1px solid rgba(232, 197, 90, 0.28)',
-              color: '#E8C55A',
-              fontSize: 12,
-              fontWeight: 600,
+              gap: 5,
+              color: '#8F98A8',
+              fontSize: 11.5,
+              fontWeight: 500,
               flexShrink: 0,
             }}
           >
-            <Activity size={13} />
-            <span>Top-4 实时情绪</span>
+            <Activity size={13} color="#E5C158" />
+            <span>实时情绪</span>
           </div>
 
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: compact ? 10 : 14,
+              gap: compact ? 6 : 8,
               flexWrap: 'wrap',
             }}
           >
@@ -355,23 +370,26 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  fontSize: compact ? 12 : 13,
+                  padding: compact ? '2px 7px' : '3px 9px',
+                  borderRadius: 7,
+                  background: 'rgba(255, 255, 255, 0.035)',
+                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  fontSize: compact ? 11.5 : 12.5,
                 }}
               >
                 <span
                   style={{
-                    width: 9,
-                    height: 9,
+                    width: 7,
+                    height: 7,
                     borderRadius: '50%',
                     backgroundColor: item.color,
-                    boxShadow: `0 0 8px ${item.color}88`,
                     display: 'inline-block',
                   }}
                 />
-                <span style={{ color: '#e5e8ed', fontWeight: 500 }}>{item.name}</span>
+                <span style={{ color: '#D6DBE4', fontWeight: 500 }}>{item.name}</span>
                 <span
                   className="tabular-nums"
-                  style={{ color: item.color, fontWeight: 700 }}
+                  style={{ color: item.color, fontWeight: 700, fontFamily: 'var(--font-mono)' }}
                 >
                   {Math.round(item.score)}%
                 </span>
@@ -380,17 +398,17 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
           </div>
         </div>
 
-        {/* Chart mode toggle + time indicator */}
+        {/* Chart mode toggle */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
-            className={`btn ${growingToggle ? 'btn-ghost-gold' : ''}`}
-            style={{ padding: '4px 9px', fontSize: 11 }}
+            className={`btn ${growingToggle ? 'btn-ghost-gold' : 'btn-subtle'}`}
+            style={{ padding: '4px 9px', fontSize: 11.5 }}
             onClick={() => setGrowingToggle((v) => !v)}
             title="切换全片时间轴 vs 随播放进度向左生长的实时曲线"
           >
             <Clock size={12} />
-            <span>{growingToggle ? '实时生长 (0→当前)' : '全片时间轴'}</span>
+            <span>{growingToggle ? '实时生长' : '全片时间轴'}</span>
           </button>
         </div>
       </div>
@@ -413,10 +431,10 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
             alignItems: 'center',
             gap: 10,
             flexWrap: 'wrap',
-            paddingTop: 2,
+            paddingTop: 4,
             borderTop: '1px solid rgba(255,255,255,0.05)',
             fontSize: 11,
-            color: '#9aa3b2',
+            color: '#AAB2C0',
           }}
         >
           {palette.map((emo) => (
@@ -437,7 +455,7 @@ export const TimelineCard: React.FC<TimelineCardProps> = ({
               <span>{emo.name}</span>
             </span>
           ))}
-          <span style={{ marginLeft: 'auto', color: '#6c7585' }}>
+          <span style={{ marginLeft: 'auto', color: '#7A8394' }}>
             点击曲线任意位置可精准跳转时间戳
           </span>
         </div>

@@ -51,22 +51,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = (props) => {
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        maxHeight: 'calc(100vh - 90px)',
+        maxHeight: 'calc(100dvh - 80px)',
         position: 'sticky',
-        top: 72,
+        top: 64,
       }}
     >
-      {/* Tab Header */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
-          background: '#121419',
-          padding: 4,
-          gap: 4,
-        }}
-      >
+      {/* Underline Tab Header */}
+      <div className="inspector-tabs">
         {tabs.map((tab) => {
           const active = activeTab === tab.id
           return (
@@ -74,23 +65,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = (props) => {
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                padding: '9px 6px',
-                borderRadius: 9,
-                border: 'none',
-                background: active ? '#1E222A' : 'transparent',
-                color: active ? '#E8C55A' : '#9aa3b2',
-                fontSize: 12.5,
-                fontWeight: active ? 600 : 500,
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-                boxShadow: active ? 'inset 0 0 0 1px rgba(232,197,90,0.3)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
+              className={`inspector-tab ${active ? 'active' : ''}`}
             >
               {tab.icon}
               <span>{tab.label}</span>

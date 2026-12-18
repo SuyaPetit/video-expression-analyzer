@@ -1,7 +1,7 @@
 import type { FaceBox } from '../types'
 
-const GOLD = '#E8C55A'
-const BADGE_BG = '#1E222A'
+const GOLD = '#E5C158'
+const BADGE_BG = 'rgba(14, 16, 21, 0.90)'
 
 function roundRectPath(
   ctx: CanvasRenderingContext2D,
@@ -43,8 +43,8 @@ export function drawFaceReticle(
   opts: ReticleStyleOptions = {}
 ) {
   const scale = opts.badgeScale ?? 1
-  const r = Math.max(22, radiusPx)
-  const strokeW = Math.max(2, Math.min(3.5, r * 0.045))
+  const r = Math.max(20, radiusPx)
+  const strokeW = Math.max(1.6, Math.min(2.4, r * 0.032))
 
   ctx.save()
 
@@ -136,13 +136,13 @@ export function drawFaceReticle(
   // Badge background & gold border
   ctx.shadowColor = 'rgba(0, 0, 0, 0.7)'
   ctx.shadowBlur = 12
-  roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 9)
+  roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 8)
   ctx.fillStyle = BADGE_BG
   ctx.fill()
 
   ctx.shadowBlur = 0
-  ctx.lineWidth = 1.6
-  ctx.strokeStyle = GOLD
+  ctx.lineWidth = 1.25
+  ctx.strokeStyle = 'rgba(229, 193, 88, 0.85)'
   ctx.stroke()
 
   // Text: white emotion name + colored percentage
@@ -154,6 +154,52 @@ export function drawFaceReticle(
   ctx.fillStyle = emotionColor || GOLD
   ctx.fillText(scoreText, badgeX + padX + labelWidth + gap, textY)
 
+  ctx.restore()
+}
+
+/**
+ * Draws a subtle corner-bracket tracking indicator on the main source video
+ * when a dedicated zoomed facecam panel already displays the hero reticle.
+ */
+export function drawSubtleFaceBracket(
+  ctx: CanvasRenderingContext2D,
+  cxPx: number,
+  cyPx: number,
+  radiusPx: number
+) {
+  const half = Math.max(18, radiusPx * 0.92)
+  const corner = Math.max(7, Math.min(14, half * 0.34))
+  const left = cxPx - half
+  const right = cxPx + half
+  const top = cyPx - half
+  const bottom = cyPx + half
+
+  ctx.save()
+  ctx.strokeStyle = 'rgba(229, 193, 88, 0.78)'
+  ctx.lineWidth = 1.5
+  ctx.lineCap = 'round'
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)'
+  ctx.shadowBlur = 4
+
+  // 4 L-shaped corner brackets
+  ctx.beginPath()
+  // Top-left
+  ctx.moveTo(left, top + corner)
+  ctx.lineTo(left, top)
+  ctx.lineTo(left + corner, top)
+  // Top-right
+  ctx.moveTo(right - corner, top)
+  ctx.lineTo(right, top)
+  ctx.lineTo(right, top + corner)
+  // Bottom-right
+  ctx.moveTo(right, bottom - corner)
+  ctx.lineTo(right, bottom)
+  ctx.lineTo(right - corner, bottom)
+  // Bottom-left
+  ctx.moveTo(left + corner, bottom)
+  ctx.lineTo(left, bottom)
+  ctx.lineTo(left, bottom - corner)
+  ctx.stroke()
   ctx.restore()
 }
 
@@ -349,7 +395,7 @@ export function drawZoomedFacecamPanel(
 
     const mappedCx = ((face.cx * vw - sx) / cropW) * w
     const mappedCy = ((face.cy * vh - sy) / cropH) * h
-    const mappedR = ((face.radius * Math.min(vw, vh)) / cropH) * h * 1.15
+    const mappedR = ((face.radius * Math.min(vw, vh)) / cropH) * h * 0.96
 
     drawFaceReticle(
       ctx,
@@ -357,11 +403,11 @@ export function drawZoomedFacecamPanel(
       h,
       mappedCx,
       mappedCy,
-      Math.max(30, Math.min(Math.min(w, h) * 0.34, mappedR)),
+      Math.max(26, Math.min(Math.min(w, h) * 0.29, mappedR)),
       dominantEmotion,
       dominantScore,
       emotionColor,
-      { badgeScale: 1.0 }
+      { badgeScale: 0.96 }
     )
   } else {
     // Stylized zoomed facecam in Demo mode

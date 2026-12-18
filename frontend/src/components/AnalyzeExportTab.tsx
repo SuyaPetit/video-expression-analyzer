@@ -123,9 +123,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#F1F3F5' }}>
-            1. 视频源输入
-          </span>
+          <span className="section-heading">视频源</span>
           <div className="segmented">
             <button
               type="button"
@@ -161,8 +159,8 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
             }}
             onClick={() => fileInputRef.current?.click()}
             style={{
-              border: `1.5px dashed ${isDragging ? '#E8C55A' : 'rgba(255,255,255,0.18)'}`,
-              background: isDragging ? 'rgba(232,197,90,0.08)' : '#101217',
+              border: `1.5px dashed ${isDragging ? '#E5C158' : 'rgba(255,255,255,0.14)'}`,
+              background: isDragging ? 'rgba(229,193,88,0.07)' : '#0A0C10',
               borderRadius: 11,
               padding: '18px 14px',
               textAlign: 'center',
@@ -225,7 +223,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
 
         {/* Backend & VLM Config */}
         <div>
-          <label className="field-label">2. 推理引擎 (Backend)</label>
+          <label className="section-heading" style={{ display: 'block', marginBottom: 6 }}>推理引擎</label>
           <select
             className="select-field"
             value={backend}
@@ -245,8 +243,8 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
         {backend !== 'local' && (
           <div
             style={{
-              background: '#101217',
-              border: '1px solid rgba(255,255,255,0.08)',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-hairline)',
               borderRadius: 10,
               padding: 10,
               display: 'flex',
@@ -366,7 +364,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
           ) : (
             <>
               <Cpu size={15} />
-              <span>开始微表情与情绪分析</span>
+              <span>开始分析</span>
             </>
           )}
         </button>
@@ -376,7 +374,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
       {!isDemoMode && (jobStatus || jobError) && (
         <div
           style={{
-            background: '#101217',
+            background: 'var(--bg-surface)',
             border: `1px solid ${
               jobError || jobStatus === 'failed'
                 ? 'rgba(242,87,87,0.45)'
@@ -448,16 +446,16 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
       {/* Video Render & Export Card */}
       <div
         style={{
-          borderTop: '1px solid rgba(255,255,255,0.08)',
-          paddingTop: 12,
+          borderTop: '1px solid var(--border-hairline)',
+          paddingTop: 14,
           display: 'flex',
           flexDirection: 'column',
           gap: 10,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 13, fontWeight: 600 }}>3. 导出分析成片 (MP4)</span>
-          <span style={{ fontSize: 11, color: '#9aa3b2' }}>H.264 + AAC</span>
+          <span className="section-heading">导出成片</span>
+          <span style={{ fontSize: 11, color: '#5C6473', fontFamily: 'var(--font-mono)' }}>H.264 · AAC</span>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 8 }}>
@@ -510,7 +508,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
 
         <button
           type="button"
-          className="btn btn-ghost-gold"
+          className="btn"
           disabled={!canRender || isRendering}
           onClick={() =>
             onRenderVideo({
@@ -528,7 +526,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
               ? '正在渲染合成 MP4...'
               : isDemoMode
               ? '需先运行真实任务方可导出 MP4'
-              : '生成自适应/三联分析视频 (MP4)'}
+              : '生成分析视频 (MP4)'}
           </span>
         </button>
 
@@ -536,7 +534,7 @@ export const AnalyzeExportTab: React.FC<AnalyzeExportTabProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button
               type="button"
-              className="btn btn-gold"
+              className="btn btn-ghost-gold"
               onClick={onPreviewRendered}
               style={{ fontSize: 12 }}
             >

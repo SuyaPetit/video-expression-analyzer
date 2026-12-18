@@ -339,7 +339,7 @@ export const App: React.FC = () => {
           ? 185
           : resolvedLayout === 'portrait_side'
           ? 215
-          : 235
+          : 200
       }
     />
   )

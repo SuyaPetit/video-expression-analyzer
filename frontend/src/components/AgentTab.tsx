@@ -116,8 +116,8 @@ const FALLBACK_CLIENTS: AgentClientInfo[] = [
 ]
 
 const sectionCardStyle: React.CSSProperties = {
-  background: '#101217',
-  border: '1px solid rgba(255, 255, 255, 0.08)',
+  background: 'var(--bg-surface)',
+  border: '1px solid var(--border-hairline)',
   borderRadius: 11,
   padding: 11,
   display: 'flex',
