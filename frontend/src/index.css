@@ -1,0 +1,298 @@
+:root {
+  --bg-base: #0f1115;
+  --bg-card: #16171c;
+  --bg-elevated: #1e222a;
+  --bg-hover: #252a34;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-gold: rgba(232, 197, 90, 0.55);
+  --gold: #e8c55a;
+  --gold-soft: rgba(232, 197, 90, 0.14);
+  --text-primary: #f1f3f5;
+  --text-secondary: #9aa3b2;
+  --text-muted: #6c7585;
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 197, 90, 0.45);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio Shell Layout */
+.studio-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(232, 197, 90, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 88% 15%, rgba(76, 199, 170, 0.04) 0%, transparent 35%),
+    var(--bg-base);
+}
+
+.studio-header {
+  height: 58px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(15, 17, 21, 0.92);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.studio-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 14px;
+  padding: 14px 18px 18px;
+  max-width: 1760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 1180px) {
+  .studio-main {
+    grid-template-columns: minmax(0, 1fr) 350px;
+  }
+}
+
+@media (max-width: 960px) {
+  .studio-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.workspace-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card-surface {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 13px;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  transition: all 0.16s ease;
+  font-family: inherit;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #e8c55a 0%, #d4a838 100%);
+  color: #111318;
+  border-color: #f3d778;
+  font-weight: 600;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f1d16a 0%, #deb442 100%);
+  border-color: #fae290;
+  box-shadow: 0 4px 16px rgba(232, 197, 90, 0.25);
+}
+
+.btn-ghost-gold {
+  background: rgba(232, 197, 90, 0.1);
+  color: var(--gold);
+  border-color: rgba(232, 197, 90, 0.35);
+}
+
+.btn-ghost-gold:hover:not(:disabled) {
+  background: rgba(232, 197, 90, 0.18);
+  border-color: var(--gold);
+}
+
+.input-field,
+.select-field,
+.textarea-field {
+  width: 100%;
+  background: #101217;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  color: var(--text-primary);
+  padding: 8px 11px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-field:focus,
+.select-field:focus,
+.textarea-field:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(232, 197, 90, 0.14);
+}
+
+.textarea-field {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+/* Segmented pills */
+.segmented {
+  display: inline-flex;
+  background: #101217;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmented-item {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.segmented-item.active {
+  background: var(--bg-elevated);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 90, 0.35);
+}
+
+.segmented-item:hover:not(.active) {
+  color: var(--text-primary);
+}
+
+/* Range slider */
+.studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+.studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+/* Code blocks */
+.code-box {
+  background: #0b0d11;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #cdd6e4;
+  overflow: auto;
+  max-height: 240px;
+  white-space: pre;
+  margin: 0;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+@keyframes spinAnim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pulse-dot {
+  animation: pulseGlow 1.8s ease-in-out infinite;
+}
+
+.spin {
+  animation: spinAnim 1s linear infinite;
+}
